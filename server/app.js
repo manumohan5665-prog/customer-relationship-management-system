@@ -2,8 +2,14 @@ const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
 const connectDB = require("./config/db");
+
 const authRoutes = require("./routes/authRoutes");
 const customerRoutes = require("./routes/customerRoutes");
+
+const {
+    notFound,
+    errorHandler
+} = require("./middleware/errorMiddleware");
 
 // Load environment variables
 dotenv.config();
@@ -26,6 +32,10 @@ app.get("/", (req, res) => {
         message: "CRM API is running!"
     });
 });
+
+// Error-handling middleware
+app.use(notFound);
+app.use(errorHandler);
 
 // Configure port
 const PORT = process.env.PORT || 5000;
