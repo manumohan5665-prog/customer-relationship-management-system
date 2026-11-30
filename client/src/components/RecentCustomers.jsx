@@ -47,7 +47,7 @@ function RecentCustomers({ customers = [] }) {
 
                 <div className="overflow-x-auto">
 
-                    <table className="w-full min-w-[600px] text-left">
+                    <table className="w-full min-w-150 text-left">
 
                         <thead className="bg-slate-50 border-y border-slate-200">
 
