@@ -7,6 +7,7 @@ import {
     X
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { useEffect } from "react";
 
 function Sidebar({ isOpen = false, onClose = () => { } }) {
 
@@ -34,6 +35,27 @@ function Sidebar({ isOpen = false, onClose = () => { } }) {
         toast("Logout will be connected in Phase 7");
     };
 
+    // Close mobile sidebar using Escape
+    useEffect(() => {
+
+        if (!isOpen) return;
+
+        const handleEscape = (event) => {
+
+            if (event.key === "Escape") {
+                onClose();
+            }
+
+        };
+
+        window.addEventListener("keydown", handleEscape);
+
+        return () => {
+            window.removeEventListener("keydown", handleEscape);
+        };
+
+    }, [isOpen, onClose]);
+
     return (
         <>
 
@@ -47,12 +69,13 @@ function Sidebar({ isOpen = false, onClose = () => { } }) {
             )}
 
             {/* Sidebar */}
-            <aside
+            <aside id="crm-sidebar"
                 className={`fixed top-0 left-0 z-50
                 h-dvh w-64 bg-slate-900 text-white
                 flex flex-col transition-transform duration-300
                 ${isOpen ? "translate-x-0" : "-translate-x-full"}
                 lg:translate-x-0`}
+                
             >
 
                 {/* Logo */}
@@ -80,7 +103,7 @@ function Sidebar({ isOpen = false, onClose = () => { } }) {
                     <button
                         type="button"
                         onClick={onClose}
-                        aria-label="Close sidebar"
+                        aria-label="Close navigation menu"
                         className="lg:hidden text-slate-400 hover:text-white cursor-pointer"
                     >
                         <X size={24} />

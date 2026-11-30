@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
 
-function Header({ onMenuClick }) {
+function Header({ onMenuClick, isSidebarOpen = false }) {
 
     // Get current route
     const location = useLocation();
@@ -42,8 +42,10 @@ function Header({ onMenuClick }) {
                     <button
                         type="button"
                         onClick={onMenuClick}
-                        aria-label="Open sidebar"
-                        className="lg:hidden shrink-0 p-2 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer"
+                        aria-label="Open navigation menu"
+                        aria-expanded={isSidebarOpen}
+                        aria-controls="crm-sidebar"
+                        className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer"
                     >
                         <Menu size={24} />
                     </button>
