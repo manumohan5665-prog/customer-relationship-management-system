@@ -12,21 +12,19 @@ if (process.env.NODE_ENV !== "production") {
     );
 }
 
-console.log("CORS Allowed Origins:", allowedOrigins);
-
 const corsOptions = {
+
     origin: (origin, callback) => {
 
         if (!origin || allowedOrigins.includes(origin)) {
             return callback(null, true);
         }
 
-        console.warn("Blocked CORS Origin:", origin);
-
         const error = new Error("Origin not allowed by CORS");
         error.code = "CORS_NOT_ALLOWED";
 
         return callback(error);
+
     },
 
     methods: [
@@ -43,6 +41,7 @@ const corsOptions = {
     ],
 
     optionsSuccessStatus: 204
+
 };
 
 module.exports = corsOptions;
