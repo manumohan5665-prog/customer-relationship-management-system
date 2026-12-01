@@ -3,7 +3,10 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const helmet = require("helmet");
 
+dotenv.config();
+
 const connectDB = require("./config/db");
+const corsOptions = require("./config/corsOptions");
 
 const authRoutes = require("./routes/authRoutes");
 const customerRoutes = require("./routes/customerRoutes");
@@ -13,22 +16,27 @@ const {
     errorHandler
 } = require("./middleware/errorMiddleware");
 
-// Load environment variables
-dotenv.config();
-
-// Initialize Express
 const app = express();
 
-// Middleware
+// Trust the reverse proxy in production
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
+
+// Security middleware
 app.use(helmet());
-app.use(cors());
+
+// CORS configuration
+app.use(cors(corsOptions));
+
+// Parse JSON request bodies
 app.use(express.json());
 
-// Routes
+// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/customers", customerRoutes);
 
-// Test route
+// Health check route
 app.get("/", (req, res) => {
     res.status(200).json({
         success: true,
@@ -36,20 +44,21 @@ app.get("/", (req, res) => {
     });
 });
 
-// Error-handling middleware
+// Error handling middleware
 app.use(notFound);
 app.use(errorHandler);
 
-// Configure port
+// Server configuration
 const PORT = process.env.PORT || 5000;
 
-// Connect MongoDB and start server
 const startServer = async () => {
+
     await connectDB();
 
-    app.listen(PORT, () => {
+    app.listen(PORT, "0.0.0.0", () => {
         console.log(`Server running on port ${PORT}`);
     });
+
 };
 
 startServer();

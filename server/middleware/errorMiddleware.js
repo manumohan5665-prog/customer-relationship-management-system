@@ -18,6 +18,12 @@ const errorHandler = (err, req, res, next) => {
     let statusCode = 500;
     let message = "Internal server error";
 
+    if (err.code === "CORS_NOT_ALLOWED") {
+
+        statusCode = 403;
+        message = "Origin not allowed by CORS";
+    }
+
     // Invalid JSON request body
     if (err.type === "entity.parse.failed") {
         statusCode = 400;
