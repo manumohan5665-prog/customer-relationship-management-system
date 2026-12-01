@@ -1,6 +1,8 @@
 const allowedOrigins = [
     process.env.CLIENT_URL
-];
+]
+    .filter(Boolean)
+    .map((url) => url.trim().replace(/\/+$/, ""));
 
 if (process.env.NODE_ENV !== "production") {
     allowedOrigins.push(
@@ -9,19 +11,25 @@ if (process.env.NODE_ENV !== "production") {
     );
 }
 
+// Debug production CORS configuration
+console.log("CORS Allowed Origins:", allowedOrigins);
+
 const corsOptions = {
 
     origin: (origin, callback) => {
+
+        console.log("Incoming Origin:", origin);
 
         if (!origin || allowedOrigins.includes(origin)) {
             return callback(null, true);
         }
 
+        console.warn("Blocked CORS Origin:", origin);
+
         const error = new Error("Origin not allowed by CORS");
         error.code = "CORS_NOT_ALLOWED";
 
         return callback(error);
-
     },
 
     methods: [
