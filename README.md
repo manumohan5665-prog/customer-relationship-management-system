@@ -223,6 +223,8 @@ http://localhost:5173
 | POST | /api/auth/login | Public |
 | GET | /api/auth/me | Protected |
 
+For detailed request bodies, response examples, validation rules and authentication instructions, see the [REST API Documentation](docs/API.md).
+
 ### Customer Management
 
 | Method | Endpoint | Description |
