@@ -7,60 +7,33 @@ import {
     KeyRound
 } from "lucide-react";
 
+import useAuth from "../hooks/useAuth";
+
+import {
+    getInitials,
+    formatDate
+} from "../utils/userUtils";
+
 function Profile() {
 
-    // Temporary user data
-    const user = {
-        name: "Test User",
-        email: "testuser@example.com",
-        createdAt: null
-    };
+    const { user } = useAuth();
 
-    // Generate user initials
-    const getInitials = (name) => {
-        return name
-            .trim()
-            .split(/\s+/)
-            .slice(0, 2)
-            .map((word) => word.charAt(0))
-            .join("")
-            .toUpperCase();
-    };
+    const initials = getInitials(user?.name);
 
-    // Format account creation date
-    const formatDate = (date) => {
-
-        if (!date) return "Not available";
-
-        const parsedDate = new Date(date);
-
-        if (Number.isNaN(parsedDate.getTime())) {
-            return "Not available";
-        }
-
-        return parsedDate.toLocaleDateString("en-IN", {
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        });
-
-    };
-
-    // Personal information fields
     const profileDetails = [
         {
             label: "Full Name",
-            value: user.name,
+            value: user?.name || "Not available",
             icon: UserRound
         },
         {
             label: "Email Address",
-            value: user.email,
+            value: user?.email || "Not available",
             icon: Mail
         },
         {
             label: "Member Since",
-            value: formatDate(user.createdAt),
+            value: formatDate(user?.createdAt),
             icon: Calendar
         },
         {
@@ -75,9 +48,10 @@ function Profile() {
         <div className="space-y-6">
 
             {/* Page Heading */}
+
             <div>
 
-                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                <h2 className="text-2xl font-bold text-slate-900">
                     My Profile
                 </h2>
 
@@ -87,39 +61,39 @@ function Profile() {
 
             </div>
 
-            {/* Profile Header Card */}
-            <section className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+            {/* Profile Header */}
 
-                {/* Profile Banner */}
+            <section className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+
                 <div className="h-28 sm:h-36 bg-linear-to-r from-blue-700 to-blue-400" />
 
                 <div className="px-5 sm:px-8 pb-6">
 
-                    {/* Profile Avatar */}
-                    <div className="-mt-10 relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-blue-100 border-4 border-white text-blue-600 flex items-center justify-center text-3xl font-bold shadow-sm">
+                    <div className="flex flex-col sm:flex-row sm:items-end gap-4">
 
-                        {getInitials(user.name)}
+                        <div className="-mt-12 relative w-24 h-24 rounded-full bg-blue-100 border-4 border-white flex items-center justify-center shrink-0">
 
-                    </div>
+                            <span className="text-3xl font-bold text-blue-700">
+                                {initials}
+                            </span>
 
-                    {/* User Information */}
-                    <div className="mt-4">
+                        </div>
 
-                        <h3 className="text-xl sm:text-2xl font-bold text-slate-900 wrap-break-word">
+                        <div className="flex-1 min-w-0">
 
-                            {user.name}
+                            <h3 className="text-xl font-bold text-slate-900 wrap-break-word">
+                                {user?.name || "User"}
+                            </h3>
 
-                        </h3>
+                            <p className="text-sm text-slate-500 mt-1 break-all">
+                                {user?.email}
+                            </p>
 
-                        <p className="text-sm text-slate-500 mt-1 break-all">
+                        </div>
 
-                            {user.email}
+                        <span className="self-start sm:self-auto inline-flex items-center gap-2 bg-green-100 text-green-700 text-xs font-medium px-3 py-2 rounded-full whitespace-nowrap">
 
-                        </p>
-
-                        <span className="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium">
-
-                            <ShieldCheck size={14} />
+                            <ShieldCheck size={16} />
 
                             CRM Member
 
@@ -132,22 +106,18 @@ function Profile() {
             </section>
 
             {/* Personal Information */}
-            <section className="bg-white border border-slate-200 rounded-xl shadow-sm">
 
-                <div className="flex items-center gap-3 p-5 sm:p-6 border-b border-slate-200">
+            <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
 
-                    <UserRound
-                        size={22}
-                        className="text-blue-600"
-                    />
+                <h3 className="text-lg font-semibold text-slate-900">
+                    Personal Information
+                </h3>
 
-                    <h3 className="text-lg font-semibold text-slate-900">
-                        Personal Information
-                    </h3>
+                <p className="text-sm text-slate-500 mt-1 mb-6">
+                    Your registered account details.
+                </p>
 
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-5 sm:p-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                     {profileDetails.map((detail) => {
 
@@ -157,24 +127,26 @@ function Profile() {
 
                             <div
                                 key={detail.label}
-                                className="min-w-0"
+                                className="flex items-start gap-4 bg-slate-50 border border-slate-100 rounded-lg p-4 min-w-0"
                             >
 
-                                <div className="flex items-center gap-2 text-slate-500 mb-2">
+                                <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600 shrink-0">
 
-                                    <Icon size={17} />
-
-                                    <span className="text-sm">
-                                        {detail.label}
-                                    </span>
+                                    <Icon size={20} />
 
                                 </div>
 
-                                <p className="text-sm font-semibold text-slate-800 wrap-break-word">
+                                <div className="min-w-0">
 
-                                    {detail.value}
+                                    <p className="text-xs text-slate-500">
+                                        {detail.label}
+                                    </p>
 
-                                </p>
+                                    <p className="text-sm font-medium text-slate-900 mt-1 wrap-break-word">
+                                        {detail.value}
+                                    </p>
+
+                                </div>
 
                             </div>
 
@@ -187,27 +159,18 @@ function Profile() {
             </section>
 
             {/* Account Security */}
-            <section className="bg-white border border-slate-200 rounded-xl shadow-sm">
 
-                <div className="flex items-center gap-3 p-5 sm:p-6 border-b border-slate-200">
+            <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
 
-                    <ShieldCheck
-                        size={22}
-                        className="text-blue-600"
-                    />
+                <h3 className="text-lg font-semibold text-slate-900">
+                    Account Security
+                </h3>
 
-                    <h3 className="text-lg font-semibold text-slate-900">
-                        Account Security
-                    </h3>
+                <div className="space-y-5 mt-5">
 
-                </div>
-
-                <div className="p-5 sm:p-6 space-y-5">
-
-                    {/* Password Information */}
                     <div className="flex items-start gap-4">
 
-                        <div className="w-11 h-11 shrink-0 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-lg bg-green-100 text-green-600 flex items-center justify-center shrink-0">
 
                             <Lock size={20} />
 
@@ -215,25 +178,21 @@ function Profile() {
 
                         <div>
 
-                            <h4 className="text-sm font-semibold text-slate-800">
-                                Password
+                            <h4 className="text-sm font-medium text-slate-900">
+                                Password Protection
                             </h4>
 
                             <p className="text-sm text-slate-500 mt-1">
-                                Your password is never displayed
-                                in your profile.
+                                Your password is securely hashed and is never displayed in your profile.
                             </p>
 
                         </div>
 
                     </div>
 
-                    <div className="border-t border-slate-200" />
-
-                    {/* Authentication Information */}
                     <div className="flex items-start gap-4">
 
-                        <div className="w-11 h-11 shrink-0 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
 
                             <KeyRound size={20} />
 
@@ -241,12 +200,12 @@ function Profile() {
 
                         <div>
 
-                            <h4 className="text-sm font-semibold text-slate-800">
-                                Authentication
+                            <h4 className="text-sm font-medium text-slate-900">
+                                JWT Authentication
                             </h4>
 
                             <p className="text-sm text-slate-500 mt-1">
-                                JWT authentication integration pending.
+                                Your account uses token-based authentication to access protected resources.
                             </p>
 
                         </div>
@@ -256,11 +215,6 @@ function Profile() {
                 </div>
 
             </section>
-
-            {/* Temporary Demo Notice */}
-            <p className="text-xs text-slate-500">
-                Demo profile — API integration pending.
-            </p>
 
         </div>
 

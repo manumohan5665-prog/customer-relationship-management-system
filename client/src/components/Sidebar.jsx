@@ -8,8 +8,12 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useEffect } from "react";
+import useAuth from "../hooks/useAuth";
 
 function Sidebar({ isOpen = false, onClose = () => { } }) {
+
+    // Auth context
+    const { logout } = useAuth();
 
     // Navigation menu items
     const menuItems = [
@@ -30,9 +34,15 @@ function Sidebar({ isOpen = false, onClose = () => { } }) {
         }
     ];
 
-    // Temporary logout handler
+    // Handle logout
     const handleLogout = () => {
-        toast("Logout will be connected in Phase 7");
+
+        logout();
+
+        onClose();
+
+        toast.success("Logged out successfully!");
+
     };
 
     // Close mobile sidebar using Escape
@@ -75,7 +85,7 @@ function Sidebar({ isOpen = false, onClose = () => { } }) {
                 flex flex-col transition-transform duration-300
                 ${isOpen ? "translate-x-0" : "-translate-x-full"}
                 lg:translate-x-0`}
-                
+
             >
 
                 {/* Logo */}
@@ -155,15 +165,18 @@ function Sidebar({ isOpen = false, onClose = () => { } }) {
                 {/* Logout */}
                 <div className="p-4 border-t border-slate-800">
 
+
                     <button
                         type="button"
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors cursor-pointer"
                     >
-                        <LogOut size={20} />
+                        <LogOut size={20} aria-hidden="true" />
 
-                        Logout
+                        <span>Logout</span>
+
                     </button>
+
 
                 </div>
 

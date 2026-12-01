@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
     Plus,
     Users,
@@ -7,22 +7,43 @@ import {
     UserX,
     Search,
     X,
-    Filter
+    Filter,
+    LoaderCircle,
+    AlertCircle,
+    RefreshCw
 } from "lucide-react";
 import toast from "react-hot-toast";
 
 import StatCard from "../components/StatCard";
 import CustomerTable from "../components/CustomerTable";
-import mockCustomers from "../data/mockCustomers";
 import Modal from "../components/Modal";
 import CustomerForm from "../components/CustomerForm";
 import CustomerDetails from "../components/CustomerDetails";
 import DeleteConfirmation from "../components/DeleteConfirmation";
+import {
+    getCustomers,
+    createCustomer,
+    getCustomerById,
+    updateCustomer,
+    deleteCustomer
+} from "../api/customerApi";
+import useAuth from "../hooks/useAuth";
+import { getApiErrorMessage } from "../utils/errorUtils";
 
 function Customers() {
 
     // Customer state
-    const [customers, setCustomers] = useState(mockCustomers);
+    const { user } = useAuth();
+
+    const userId = user?.id;
+
+    const [customers, setCustomers] = useState([]);
+
+    const [loading, setLoading] = useState(true);
+
+    const [error, setError] = useState("");
+
+    const [retryCount, setRetryCount] = useState(0);
 
     // Search state
     const [searchTerm, setSearchTerm] = useState("");
@@ -35,12 +56,81 @@ function Customers() {
 
     // View Customer state
     const [selectedCustomer, setSelectedCustomer] = useState(null);
+    const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+    const [isViewing, setIsViewing] = useState(false);
+    const [viewError, setViewError] = useState("");
+    const [viewCustomerId, setViewCustomerId] = useState(null);
 
     // Edit Customer state
     const [editingCustomer, setEditingCustomer] = useState(null);
+    const [isUpdating, setIsUpdating] = useState(false);
 
     // Delete Customer state
     const [deletingCustomer, setDeletingCustomer] = useState(null);
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    // Form submission state
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    // Fetch customers from API
+    useEffect(() => {
+
+        let cancelled = false;
+
+        const fetchCustomers = async () => {
+
+            try {
+
+                setLoading(true);
+                setError("");
+                setCustomers([]);
+
+                const response = await getCustomers();
+
+                if (!cancelled) {
+
+                    setCustomers(response.customers);
+
+                }
+
+            } catch (error) {
+
+                if (!cancelled) {
+
+                    setError(
+                        getApiErrorMessage(
+                            error,
+                            "Unable to fetch customers. Please try again."
+                        )
+                    );
+
+                }
+
+            } finally {
+
+                if (!cancelled) {
+
+                    setLoading(false);
+
+                }
+
+            }
+
+        };
+
+        if (userId) {
+
+            fetchCustomers();
+
+        }
+
+        return () => {
+
+            cancelled = true;
+
+        };
+
+    }, [userId, retryCount]);
 
     // Calculate customer statistics
     const totalCustomers = customers.length;
@@ -87,51 +177,100 @@ function Customers() {
 
     // Close Add Customer modal handler
     const handleCloseAddModal = () => {
-        setIsAddModalOpen(false);
-    };
 
+        if (isSubmitting) return;
+
+        setIsAddModalOpen(false);
+
+    };
 
     // Add Customer functionality
-    const handleCustomerSubmit = (customerData) => {
+    const handleCustomerSubmit = async (customerData) => {
 
-        // Create a new customer object
-        const newCustomer = {
-            _id: crypto.randomUUID(),
-            ...customerData,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString()
-        };
+        if (isSubmitting) return;
 
-        // Add the new customer to the beginning of the array
-        setCustomers((previousCustomers) => [
-            newCustomer,
-            ...previousCustomers
-        ]);
+        try {
 
-        // Reset search and status filters
-        setSearchTerm("");
-        setStatusFilter("All");
+            setIsSubmitting(true);
 
-        // Close Add Customer modal
-        handleCloseAddModal();
+            const response = await createCustomer(customerData);
 
-        // Display success notification
-        toast.success("Customer added successfully!");
+            setCustomers((previousCustomers) => [
+                response.customer,
+                ...previousCustomers
+            ]);
+
+            setSearchTerm("");
+            setStatusFilter("All");
+
+            setIsAddModalOpen(false);
+
+            toast.success(
+                response.message || "Customer added successfully!"
+            );
+
+        } catch (error) {
+
+            toast.error(
+                getApiErrorMessage(
+                    error,
+                    "Unable to add customer. Please try again."
+                )
+            );
+
+        } finally {
+
+            setIsSubmitting(false);
+
+        }
 
     };
 
-
     // View Customer functionality
-    const handleViewCustomer = (customer) => {
+    const handleViewCustomer = async (customer) => {
 
-        setSelectedCustomer(customer);
+        if (isViewing) return;
+
+        setIsViewModalOpen(true);
+        setIsViewing(true);
+        setSelectedCustomer(null);
+        setViewError("");
+        setViewCustomerId(customer._id);
+
+        try {
+
+            const response = await getCustomerById(
+                customer._id
+            );
+
+            setSelectedCustomer(response.customer);
+
+        } catch (error) {
+
+            setViewError(
+                getApiErrorMessage(
+                    error,
+                    "Unable to fetch customer details. Please try again."
+                )
+            );
+
+        } finally {
+
+            setIsViewing(false);
+
+        }
 
     };
 
     // Close View Customer modal
     const handleCloseViewModal = () => {
 
+        if (isViewing) return;
+
+        setIsViewModalOpen(false);
         setSelectedCustomer(null);
+        setViewError("");
+        setViewCustomerId(null);
 
     };
 
@@ -145,39 +284,59 @@ function Customers() {
     // Close Edit Customer modal
     const handleCloseEditModal = () => {
 
+        if (isUpdating) return;
+
         setEditingCustomer(null);
 
     };
 
-
     // Update Customer functionality
-    const handleUpdateCustomer = (customerData) => {
 
-        if (!editingCustomer) return;
+    const handleUpdateCustomer = async (customerData) => {
 
-        // Update the selected customer
-        const updatedCustomer = {
-            ...editingCustomer,
-            ...customerData,
-            updatedAt: new Date().toISOString()
-        };
+        if (!editingCustomer || isUpdating) return;
 
-        // Update customer state
-        setCustomers((previousCustomers) =>
-            previousCustomers.map((customer) =>
-                customer._id === editingCustomer._id
-                    ? updatedCustomer
-                    : customer
-            )
-        );
+        try {
 
-        // Close Edit Customer modal
-        handleCloseEditModal();
+            setIsUpdating(true);
 
-        // Display success notification
-        toast.success("Customer updated successfully!");
+            const response = await updateCustomer(
+                editingCustomer._id,
+                customerData
+            );
+
+            setCustomers((previousCustomers) =>
+                previousCustomers.map((customer) =>
+                    customer._id === response.customer._id
+                        ? response.customer
+                        : customer
+                )
+            );
+
+            setEditingCustomer(null);
+
+            toast.success(
+                response.message ||
+                "Customer updated successfully!"
+            );
+
+        } catch (error) {
+
+            toast.error(
+                getApiErrorMessage(
+                    error,
+                    "Unable to update customer. Please try again."
+                )
+            );
+
+        } finally {
+
+            setIsUpdating(false);
+
+        }
 
     };
+
 
     // Open Delete Customer modal
     const handleDeleteCustomer = (customer) => {
@@ -189,29 +348,126 @@ function Customers() {
     // Close Delete Customer modal
     const handleCloseDeleteModal = () => {
 
+        if (isDeleting) return;
+
         setDeletingCustomer(null);
 
     };
 
     // Confirm customer deletion
-    const handleConfirmDelete = () => {
+    const handleConfirmDelete = async () => {
 
-        if (!deletingCustomer) return;
+        if (!deletingCustomer || isDeleting) return;
 
-        // Remove the selected customer
-        setCustomers((previousCustomers) =>
-            previousCustomers.filter(
-                (customer) => customer._id !== deletingCustomer._id
-            )
-        );
+        const customerId = deletingCustomer._id;
 
-        // Close confirmation modal
-        handleCloseDeleteModal();
+        try {
 
-        // Display success notification
-        toast.success("Customer deleted successfully!");
+            setIsDeleting(true);
+
+            const response = await deleteCustomer(customerId);
+
+            setCustomers((previousCustomers) =>
+                previousCustomers.filter(
+                    (customer) => customer._id !== customerId
+                )
+            );
+
+            setDeletingCustomer(null);
+
+            toast.success(
+                response.message ||
+                "Customer deleted successfully!"
+            );
+
+        } catch (error) {
+
+            toast.error(
+                getApiErrorMessage(
+                    error,
+                    "Unable to delete customer. Please try again."
+                )
+            );
+
+        } finally {
+
+            setIsDeleting(false);
+
+        }
 
     };
+
+    // Render logic
+    if (loading) {
+
+        return (
+
+            <div
+                role="status"
+                className="min-h-[60vh] flex flex-col items-center justify-center gap-4"
+            >
+
+                <LoaderCircle
+                    size={40}
+                    className="animate-spin text-blue-600"
+                    aria-hidden="true"
+                />
+
+                <p className="text-sm text-slate-500">
+                    Loading customers...
+                </p>
+
+            </div>
+
+        );
+
+    }
+
+    if (error) {
+
+        return (
+
+            <div className="min-h-[60vh] flex items-center justify-center">
+
+                <div
+                    role="alert"
+                    className="bg-white border border-slate-200 rounded-xl shadow-sm p-8 text-center max-w-md w-full"
+                >
+
+                    <AlertCircle
+                        size={44}
+                        className="text-red-500 mx-auto mb-4"
+                    />
+
+                    <h2 className="text-lg font-semibold text-slate-900">
+                        Unable to load customers
+                    </h2>
+
+                    <p className="text-sm text-slate-500 mt-2">
+                        {error}
+                    </p>
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setRetryCount((previous) => previous + 1)
+                        }
+                        className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-5 py-3 mt-5 text-sm font-medium"
+                    >
+
+                        <RefreshCw size={16} />
+
+                        Try Again
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        );
+
+    }
 
     return (
         <div className="space-y-6">
@@ -228,9 +484,6 @@ function Customers() {
                         Manage and organize all your customers.
                     </p>
 
-                    <p className="text-xs text-slate-500 mt-2">
-                        Demo data — API integration pending
-                    </p>
                 </div>
 
                 <button
@@ -404,6 +657,7 @@ function Customers() {
                     <CustomerForm
                         onSubmit={handleCustomerSubmit}
                         onCancel={handleCloseAddModal}
+                        isSubmitting={isSubmitting}
                     />
 
                 )}
@@ -412,13 +666,91 @@ function Customers() {
 
             {/* View Customer Modal */}
             <Modal
-                isOpen={Boolean(selectedCustomer)}
+                isOpen={isViewModalOpen}
                 onClose={handleCloseViewModal}
                 title="Customer Details"
                 size="lg"
             >
 
-                {selectedCustomer && (
+                {/* Loading State */}
+
+                {isViewing && (
+
+                    <div
+                        role="status"
+                        className="flex flex-col items-center justify-center py-16 gap-4"
+                    >
+
+                        <LoaderCircle
+                            size={36}
+                            className="animate-spin text-blue-600"
+                            aria-hidden="true"
+                        />
+
+                        <p className="text-sm text-slate-500">
+                            Loading customer details...
+                        </p>
+
+                    </div>
+
+                )}
+
+                {/* Error State */}
+
+                {!isViewing && viewError && (
+
+                    <div
+                        role="alert"
+                        className="text-center py-10"
+                    >
+
+                        <AlertCircle
+                            size={44}
+                            className="text-red-500 mx-auto mb-4"
+                        />
+
+                        <h3 className="text-lg font-semibold text-slate-900">
+                            Unable to load customer
+                        </h3>
+
+                        <p className="text-sm text-slate-500 mt-2">
+                            {viewError}
+                        </p>
+
+                        <div className="flex justify-center gap-3 mt-6">
+
+                            <button
+                                type="button"
+                                onClick={handleCloseViewModal}
+                                className="px-4 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-50"
+                            >
+                                Close
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    handleViewCustomer({
+                                        _id: viewCustomerId
+                                    })
+                                }
+                                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm"
+                            >
+
+                                <RefreshCw size={16} />
+
+                                Try Again
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                )}
+
+                {/* Customer Details */}
+                {!isViewing && !viewError && selectedCustomer && (
 
                     <CustomerDetails
                         customer={selectedCustomer}
@@ -444,6 +776,7 @@ function Customers() {
                         initialData={editingCustomer}
                         onSubmit={handleUpdateCustomer}
                         onCancel={handleCloseEditModal}
+                        isSubmitting={isUpdating}
                     />
 
                 )}
@@ -464,13 +797,14 @@ function Customers() {
                         customer={deletingCustomer}
                         onConfirm={handleConfirmDelete}
                         onCancel={handleCloseDeleteModal}
+                        isDeleting={isDeleting}
                     />
 
                 )}
 
             </Modal>
 
-        </div>
+        </div >
     );
 }
 

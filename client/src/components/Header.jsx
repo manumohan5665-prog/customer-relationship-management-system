@@ -1,5 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
+import useAuth from "../hooks/useAuth";
+import { getInitials } from "../utils/userUtils";
 
 function Header({ onMenuClick, isSidebarOpen = false }) {
 
@@ -13,22 +15,15 @@ function Header({ onMenuClick, isSidebarOpen = false }) {
         "/profile": "My Profile"
     };
 
+    // Get page title based on current route
     const pageTitle =
         pageTitles[location.pathname] || "CRM Workspace";
 
-    // Temporary user data
-    const user = {
-        name: "User"
-    };
+    // Get user from auth context
+    const { user } = useAuth();
 
     // Generate initials
-    const initials = user.name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((word) => word.charAt(0))
-        .join("")
-        .toUpperCase();
+    const initials = getInitials(user?.name);
 
     return (
         <header className="sticky top-0 z-30 bg-white border-b border-slate-200">

@@ -1,9 +1,0 @@
- client/index.html                      |  41 [32m+++[m[31m--[m
- client/public/crm.svg                  |  36 [32m+++++[m
- client/src/components/Header.jsx       |   8 [32m+[m[31m-[m
- client/src/components/Sidebar.jsx      |  27 [32m+++[m[31m-[m
- client/src/index.css                   |  22 [32m++[m[31m-[m
- client/src/layouts/DashboardLayout.jsx |  27 [32m+++[m[31m-[m
- client/src/pages/Customers.jsx         |   7 [32m+[m[31m-[m
- client/src/pages/Profile.jsx           | 266 [32m++++++++++++++++++++++++++++++++[m[31m-[m
- 8 files changed, 404 insertions(+), 30 deletions(-)

@@ -18,8 +18,14 @@ import NotFound from "./pages/NotFound";
 // Layout
 import DashboardLayout from "./layouts/DashboardLayout";
 
+// Route Guards
+import ProtectedRoute from "./routes/ProtectedRoute";
+import PublicRoute from "./routes/PublicRoute";
+
 function App() {
+
   return (
+
     <BrowserRouter>
 
       <Toaster position="top-right" />
@@ -32,34 +38,42 @@ function App() {
           element={<Navigate to="/login" replace />}
         />
 
-        {/* Authentication Routes */}
-        <Route
-          path="/register"
-          element={<Register />}
-        />
-
-        <Route
-          path="/login"
-          element={<Login />}
-        />
-
-        {/* Shared Dashboard Layout */}
-        <Route element={<DashboardLayout />}>
+        {/* Public Routes */}
+        <Route element={<PublicRoute />}>
 
           <Route
-            path="/dashboard"
-            element={<Dashboard />}
+            path="/register"
+            element={<Register />}
           />
 
           <Route
-            path="/customers"
-            element={<Customers />}
+            path="/login"
+            element={<Login />}
           />
 
-          <Route
-            path="/profile"
-            element={<Profile />}
-          />
+        </Route>
+
+        {/* Protected Routes */}
+        <Route element={<ProtectedRoute />}>
+
+          <Route element={<DashboardLayout />}>
+
+            <Route
+              path="/dashboard"
+              element={<Dashboard />}
+            />
+
+            <Route
+              path="/customers"
+              element={<Customers />}
+            />
+
+            <Route
+              path="/profile"
+              element={<Profile />}
+            />
+
+          </Route>
 
         </Route>
 
@@ -72,7 +86,9 @@ function App() {
       </Routes>
 
     </BrowserRouter>
+
   );
+
 }
 
 export default App;

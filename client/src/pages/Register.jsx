@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+
 import {
     Users,
     UserRound,
@@ -7,11 +8,18 @@ import {
     Lock,
     Eye,
     EyeOff,
-    ArrowRight
+    ArrowRight,
+    LoaderCircle
 } from "lucide-react";
+
 import toast from "react-hot-toast";
+import { registerUser } from "../api/authApi";
+import { getApiErrorMessage } from "../utils/errorUtils";
 
 function Register() {
+
+    // Navigation
+    const navigate = useNavigate();
 
     // Form state
     const [formData, setFormData] = useState({
@@ -27,7 +35,11 @@ function Register() {
     // Password visibility
     const [showPassword, setShowPassword] = useState(false);
 
+    // Confirm Password visibility
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+    // Form submission state
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Handle input changes
     const handleChange = (e) => {
@@ -90,15 +102,59 @@ function Register() {
     };
 
     // Handle form submission
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
+
         e.preventDefault();
+
+        if (isSubmitting) return;
 
         if (!validateForm()) {
             toast.error("Please correct the form errors");
             return;
         }
 
-        toast.success("Form validation successful!");
+        try {
+
+            setIsSubmitting(true);
+
+            const userData = {
+                name: formData.name.trim(),
+                email: formData.email.trim().toLowerCase(),
+                password: formData.password
+            };
+
+            const response = await registerUser(userData);
+
+            toast.success(
+                response.message || "Account created successfully!"
+            );
+
+            navigate("/login", { replace: true });
+
+        } catch (error) {
+
+            const message = getApiErrorMessage(
+                error,
+                "Unable to register. Please try again."
+            );
+
+            if (error.response?.status === 409) {
+
+                setErrors((previous) => ({
+                    ...previous,
+                    email: message
+                }));
+
+            }
+
+            toast.error(message);
+
+        } finally {
+
+            setIsSubmitting(false);
+
+        }
+
     };
 
     // Reusable input styling
@@ -309,10 +365,25 @@ function Register() {
                     {/* Submit Button */}
                     <button
                         type="submit"
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-3 font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                        disabled={isSubmitting}
+                        aria-busy={isSubmitting}
+                        className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                        Create Account
-                        <ArrowRight size={18} />
+                        {isSubmitting ? (
+                            <>
+                                <LoaderCircle
+                                    size={20}
+                                    className="animate-spin"
+                                    aria-hidden="true"
+                                />
+                                Creating account...
+                            </>
+                        ) : (
+                            <>
+                                Create Account
+                                <ArrowRight size={20} aria-hidden="true" />
+                            </>
+                        )}
                     </button>
 
                 </form>

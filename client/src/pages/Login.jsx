@@ -1,16 +1,25 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+
 import {
     Users,
     Mail,
     Lock,
     Eye,
     EyeOff,
-    ArrowRight
+    ArrowRight,
+    LoaderCircle
 } from "lucide-react";
+
 import toast from "react-hot-toast";
+import useAuth from "../hooks/useAuth";
+import { getApiErrorMessage } from "../utils/errorUtils";
 
 function Login() {
+
+    const navigate = useNavigate();
+
+    const { login, loading } = useAuth();
 
     // Form state
     const [formData, setFormData] = useState({
@@ -23,6 +32,10 @@ function Login() {
 
     // Password visibility
     const [showPassword, setShowPassword] = useState(false);
+
+    // Form submission state
+    const [isSubmitting, setIsSubmitting] =
+        useState(false);
 
     // Handle input changes
     const handleChange = (e) => {
@@ -68,15 +81,49 @@ function Login() {
     };
 
     // Handle form submission
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
+
         e.preventDefault();
+
+        if (isSubmitting || loading) return;
 
         if (!validateForm()) {
             toast.error("Please correct the form errors");
             return;
         }
 
-        toast.success("Form validation successful!");
+        try {
+
+            setIsSubmitting(true);
+
+            const credentials = {
+                email: formData.email.trim().toLowerCase(),
+                password: formData.password
+            };
+
+            const response = await login(credentials);
+
+            toast.success(
+                response.message || "Login successful!"
+            );
+
+            navigate("/dashboard", { replace: true });
+
+        } catch (error) {
+
+            toast.error(
+                getApiErrorMessage(
+                    error,
+                    "Unable to sign in. Please try again."
+                )
+            );
+
+        } finally {
+
+            setIsSubmitting(false);
+
+        }
+
     };
 
     // Reusable input styling
@@ -213,10 +260,29 @@ function Login() {
                     {/* Submit Button */}
                     <button
                         type="submit"
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-3 font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                        disabled={isSubmitting || loading}
+                        aria-busy={isSubmitting || loading}
+                        className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                        Sign In
-                        <ArrowRight size={18} />
+                        {isSubmitting || loading ? (
+                            <>
+                                <LoaderCircle
+                                    size={20}
+                                    className="animate-spin"
+                                    aria-hidden="true"
+                                />
+
+                                {loading ? "Checking session..." : "Signing in..."}
+                            </>
+                        ) : (
+                            <>
+                                Sign In
+                                <ArrowRight
+                                    size={20}
+                                    aria-hidden="true"
+                                />
+                            </>
+                        )}
                     </button>
 
                 </form>
