@@ -1,5 +1,6 @@
 const allowedOrigins = [
-    process.env.CLIENT_URL
+    process.env.CLIENT_URL,
+    "https://customer-relationship-management-sy-psi.vercel.app"
 ]
     .filter(Boolean)
     .map((url) => url.trim().replace(/\/+$/, ""));
@@ -11,14 +12,10 @@ if (process.env.NODE_ENV !== "production") {
     );
 }
 
-// Debug production CORS configuration
 console.log("CORS Allowed Origins:", allowedOrigins);
 
 const corsOptions = {
-
     origin: (origin, callback) => {
-
-        console.log("Incoming Origin:", origin);
 
         if (!origin || allowedOrigins.includes(origin)) {
             return callback(null, true);
@@ -46,7 +43,6 @@ const corsOptions = {
     ],
 
     optionsSuccessStatus: 204
-
 };
 
 module.exports = corsOptions;
