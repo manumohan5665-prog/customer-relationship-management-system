@@ -11,6 +11,44 @@ responsive dashboard.
 - Frontend: https://customer-relationship-management-sy-psi.vercel.app
 - Backend: https://customer-relationship-management-system-7ud3.onrender.com
 
+## Application Screenshots
+
+### Dashboard
+
+![CRM Dashboard](docs/screenshots/dashboard.png)
+
+### Customer Management
+
+![Customer Management](docs/screenshots/customers.png)
+
+### Authentication
+
+| Login | Registration |
+|-------|--------------|
+| ![Login](docs/screenshots/login.png) | ![Registration](docs/screenshots/register.png) |
+
+### Add Customer
+
+![Add Customer](docs/screenshots/add-customer.png)
+
+### Customer Details
+
+![Customer Details](docs/screenshots/customer-details.png)
+
+### Edit Customer
+
+![Edit Customer](docs/screenshots/edit-customer.png)
+
+### User Profile
+
+![User Profile](docs/screenshots/profile.png)
+
+### Mobile Responsive Design
+
+<img src="docs/screenshots/mobile-dashboard.png"
+     alt="Mobile Responsive Dashboard"
+     width="300" />
+
 ## Features
 
 ### Authentication
